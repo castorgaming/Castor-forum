@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minecraft Archive Forum - Board Index</title>
-  <script id="sb-script"></script>
-  <script>
-    document.getElementById('sb-script').src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  </script>
+  <title>The Forum</title>
+  <script src="https://https://unpkg.com/@supabase/supabase-js@2"></script>
+  
   <style>
     body {
       font-family: Verdana, Arial, Helvetica, sans-serif;
@@ -164,8 +162,8 @@
 <body>
   <div class="container">
     <div class="banner">
-      <h1>MINECRAFT SURVIVAL &amp; SEED ARCHIVE</h1>
-      <p>Community Discussion Board • Est. 2011</p>
+      <h1>The forum</h1>
+      <p>you can talk here</p>
     </div>
 
     <div class="navbar">
@@ -189,19 +187,25 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://muafvbrjfzrqwhyhrioc.supabase.co/rest/v1/';
+    const SUPABASE_URL = 'https://muafvbrjfzrqwhyhrioc.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11YWZ2YnJqZnpycXdoeWhyaW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODg4MzIsImV4cCI6MjExMzA2NDgzMn0.fMwLBBZx4eWQeZ0i_s5zGKdFiB7CD9hAnWIkwPMwtww';
     let db;
     const collapsedThreads = new Set();
 
     function initForum() {
-      if (!window.supabase) {
-        setTimeout(initForum, 150);
-        return;
-      }
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      loadForum();
+  if (!window.supabase) {
+    document.getElementById('feed').innerHTML = '<p style="color:red;">Loading Supabase library... (If stuck, check the script src URL in index.html)</p>';
+    setTimeout(initForum, 500);
+    return;
+  }
+  try {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    loadForum();
+  } catch (err) {
+    document.getElementById('feed').innerHTML = '<p style="color:red;">Setup Error: ' + err.message + '</p>';
+  }
     }
+    
 
     function toggleNewThread() {
       const box = document.getElementById('newThreadBox');
