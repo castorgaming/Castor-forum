@@ -246,7 +246,7 @@
       return colors[Math.abs(hash) % colors.length];
     }
 
-    async function loadForum() {
+     async function loadForum() {
       const { data: posts, error: postErr } = await db.from('posts').select('*').order('created_at', { ascending: false });
       const { data: replies } = await db.from('replies').select('*').order('created_at', { ascending: true });
 
@@ -323,6 +323,7 @@
         '</div>' +
       '</div>';
     }
+    
 
     async function addPost() {
       const username = document.getElementById('username').value.trim() || 'Anonymous';
