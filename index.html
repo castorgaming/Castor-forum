@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Archive Forum - Board Index</title>
+  <script id="sb-script"></script>
+  <script>
+    document.getElementById('sb-script').src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  </script>
+  <style>
+    body {
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      background-color: #d6dde5;
+      color: #111;
+      margin: 0;
+      padding: 10px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #8fa3b8;
+      padding: 10px;
+    }
+    .banner {
+      background: linear-gradient(to bottom, #2c5282, #1a365d);
+      color: #fff;
+      padding: 14px;
+      border: 1px solid #102a43;
+      margin-bottom: 10px;
+    }
+    .banner h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+    .banner p { margin: 4px 0 0; font-size: 11px; color: #cbd5e0; }
+    .navbar {
+      background: #e2e8f0;
+      border: 1px solid #a0aec0;
+      padding: 6px 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .navbar a { color: #2b6cb0; text-decoration: none; font-weight: bold; cursor: pointer; }
+    .navbar a:hover { text-decoration: underline; }
+    .new-thread-box {
+      background: #edf2f7;
+      border: 1px solid #718096;
+      padding: 12px;
+      margin-bottom: 15px;
+    }
+    .new-thread-box h3 { margin-top: 0; color: #1a365d; }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid #a0aec0;
+      font-family: Verdana, sans-serif;
+      font-size: 12px;
+    }
+    button {
+      background: #2b6cb0;
+      color: #fff;
+      border: 1px solid #1a365d;
+      padding: 8px 14px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:hover { background: #2c5282; }
+    .thread-box {
+      border: 1px solid #8fa3b8;
+      margin-bottom: 10px;
+      background: #f7fafc;
+    }
+    .thread-header {
+      background: linear-gradient(to bottom, #3182ce, #2b6cb0);
+      color: #fff;
+      padding: 8px 10px;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .thread-meta-right {
+      font-size: 11px;
+      font-weight: normal;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+    .thread-content { display: block; }
+    .thread-box.collapsed .thread-content { display: none; }
+    .post-row {
+      display: flex;
+      border-top: 1px solid #cbd5e0;
+      background: #ffffff;
+    }
+    .post-row.reply-row { background: #f1f5f9; }
+    .user-sidebar {
+      width: 110px;
+      min-width: 110px;
+      background: #edf2f7;
+      border-right: 1px solid #cbd5e0;
+      padding: 8px;
+      text-align: center;
+      font-size: 10px;
+    }
+    .username {
+      font-weight: bold;
+      color: #2b6cb0;
+      font-size: 11px;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 6px;
+      border: 1px solid #718096;
+      background: #4a5568;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .user-meta { color: #4a5568; line-height: 1.4; }
+    .post-content {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .post-date {
+      font-size: 10px;
+      color: #718096;
+      border-bottom: 1px dotted #cbd5e0;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .post-body {
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+    .reply-form {
+      background: #e2e8f0;
+      padding: 10px;
+      border-top: 1px solid #cbd5e0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="banner">
+      <h1>MINECRAFT SURVIVAL &amp; SEED ARCHIVE</h1>
+      <p>Community Discussion Board • Est. 2011</p>
+    </div>
+
+    <div class="navbar">
+      <div>Board Index &raquo; General Discussion</div>
+      <div>
+        <a onclick="setAllCollapsed(false)">[ Expand All ]</a> &nbsp;|&nbsp;
+        <a onclick="setAllCollapsed(true)">[ Collapse All ]</a> &nbsp;|&nbsp;
+        <a onclick="toggleNewThread()">[ + Post New Thread ]</a>
+      </div>
+    </div>
+
+    <div id="newThreadBox" class="new-thread-box">
+      <h3>Create New Thread</h3>
+      <input id="username" maxlength="25" placeholder="Username (e.g., castorgaming or itsmeconnor)" />
+      <input id="title" maxlength="100" placeholder="Thread Subject" />
+      <textarea id="body" rows="4" maxlength="2000" placeholder="Write your message..."></textarea>
+      <button onclick="addPost()">Submit Thread</button>
+    </div>
+
+    <div id="feed">Loading threads...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://muafvbrjfzrqwhyhrioc.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11YWZ2YnJqZnpycXdoeWhyaW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODg4MzIsImV4cCI6MjExMzA2NDgzMn0.fMwLBBZx4eWQeZ0i_s5zGKdFiB7CD9hAnWIkwPMwtww';
+    let db;
+    const collapsedThreads = new Set();
+
+    function initForum() {
+      if (!window.supabase) {
+        setTimeout(initForum, 150);
+        return;
+      }
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadForum();
+    }
+
+    function toggleNewThread() {
+      const box = document.getElementById('newThreadBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleThread(postId) {
+      const el = document.getElementById('thread-' + postId);
+      const icon = document.getElementById('icon-' + postId);
+      if (!el) return;
+
+      const isCollapsed = el.classList.toggle('collapsed');
+      if (isCollapsed) {
+        collapsedThreads.add(postId);
+        icon.textContent = '[+]';
+      } else {
+        collapsedThreads.delete(postId);
+        icon.textContent = '[-]';
+      }
+    }
+
+    function setAllCollapsed(collapse) {
+      document.querySelectorAll('.thread-box').forEach(el => {
+        const id = Number(el.dataset.id);
+        const icon = document.getElementById('icon-' + id);
+        if (collapse) {
+          el.classList.add('collapsed');
+          collapsedThreads.add(id);
+          if (icon) icon.textContent = '[+]';
+        } else {
+          el.classList.remove('collapsed');
+          collapsedThreads.delete(id);
+          if (icon) icon.textContent = '[-]';
+        }
+      });
+    }
+
+    function getAvatarColor(name) {
+      const colors = ['#2b6cb0', '#2f855a', '#9b2c2c', '#6b46c1', '#b7791f', '#285e61'];
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      return colors[Math.abs(hash) % colors.length];
+    }
+
+    async function loadForum() {
+      const { data: posts, error: postErr } = await db.from('posts').select('*').order('created_at', { ascending: false });
+      const { data: replies } = await db.from('replies').select('*').order('created_at', { ascending: true });
+
+      const feed = document.getElementById('feed');
+      if (postErr) {
+        feed.innerHTML = '<p style="color:red;">Database error: ' + escapeHtml(postErr.message) + '</p>';
+        return;
+      }
+
+      const counts = {};
+      (posts || []).forEach(p => counts[p.username] = (counts[p.username] || 0) + 1);
+      (replies || []).forEach(r => counts[r.username] = (counts[r.username] || 0) + 1);
+
+      if (!posts || posts.length === 0) {
+        feed.innerHTML = '<p>No threads posted yet. Be the first to post above!</p>';
+        return;
+      }
+
+      feed.innerHTML = posts.map(p => {
+        const postReplies = (replies || []).filter(r => r.post_id === p.id);
+        const isCollapsed = collapsedThreads.has(p.id);
+        return `
+          <div id="thread-${p.id}" data-id="${p.id}" class="thread-box ${isCollapsed ? 'collapsed' : ''}">
+            <div class="thread-header" onclick="toggleThread(${p.id})">
+              <span><span id="icon-${p.id}">${isCollapsed ? '[+]' : '[-]'}</span> ${escapeHtml(p.title)}</span>
+              <span class="thread-meta-right">by <b>${escapeHtml(p.username)}</b> • Replies: ${postReplies.length}</span>
+            </div>
+
+            <div class="thread-content">
+              <div class="post-row">
+                ${renderSidebar(p.username, counts[p.username])}
+                <div class="post-content">
+                  <div>
+                    <div class="post-date">Posted: ${new Date(p.created_at).toLocaleString()}</div>
+                    <div class="post-body">${escapeHtml(p.body)}</div>
+                  </div>
+                </div>
+              </div>
+
+              ${postReplies.map(r => `
+                <div class="post-row reply-row">
+                  ${renderSidebar(r.username, counts[r.username])}
+                  <div class="post-content">
+                    <div>
+                      <div class="post-date">Re: ${escapeHtml(p.title)} • ${new Date(r.created_at).toLocaleString()}</div>
+                      <div class="post-body">${escapeHtml(r.body)}</div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+
+              <div class="reply-form">
+                <input id="r-user-${p.id}" maxlength="25" placeholder="Your username" />
+                <textarea id="r-body-${p.id}" rows="2" maxlength="1500" placeholder="Write a reply..."></textarea>
+                <button onclick="addReply(${p.id})">Post Reply</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSidebar(username, postCount) {
+      const safeName = escapeHtml(username);
+      const initials = safeName.slice(0, 2).toUpperCase();
+      const color = getAvatarColor(username);
+const rank = postCount >= 5 ? 'Senior Member' : 'Member';
+return <div class="user-sidebar"> <div class="username">${safeName}</div> <div class="avatar" style="background:${color};">${initials}</div> <div class="user-meta"> <div>${rank}</div> <div>Posts: <b>${postCount}</b></div> <div>Joined: Oct 2011</div> </div> </div>;
+}
+async function addPost() {
+const username = document.getElementById('username').value.trim() || 'Anonymous';
+const title = document.getElementById('title').value.trim();
+const body = document.getElementById('body').value.trim();
+if (!title || !body) return alert('Enter a title and message.');
+const { error } = await db.from('posts').insert([{ username, title, body }]);
+if (error) return alert('Error: ' + error.message);
+document.getElementById('title').value = '';
+document.getElementById('body').value = '';
+loadForum();
+}
+async function addReply(postId) {
+const username = document.getElementById('r-user-' + postId).value.trim() || 'Anonymous';
+const body = document.getElementById('r-body-' + postId).value.trim();
+if (!body) return alert('Enter a reply message.');
+const { error } = await db.from('replies').insert([{ post_id: postId, username, body }]);
+if (error) return alert('Error: ' + error.message);
+loadForum();
+}
+function escapeHtml(str) {
+const map = { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' };
+return String(str).replace(/[&<>"']/g, m => map[m]);
+}
+    initForum();
+  </script>
+</body>
+</html>
