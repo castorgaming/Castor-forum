@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Forum</title>
-  <script src="https://https://unpkg.com/@supabase/supabase-js@2"></script>
-  
+  <script id="sb-lib"></script>
+  <script>
+    document.getElementById('sb-lib').src = 'https://' + 'unpkg.com/@supabase/supabase-js@2';
+  </script>
   <style>
     body {
       font-family: Verdana, Arial, Helvetica, sans-serif;
@@ -193,19 +195,13 @@
     const collapsedThreads = new Set();
 
     function initForum() {
-  if (!window.supabase) {
-    document.getElementById('feed').innerHTML = '<p style="color:red;">Loading Supabase library... (If stuck, check the script src URL in index.html)</p>';
-    setTimeout(initForum, 500);
-    return;
-  }
-  try {
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    loadForum();
-  } catch (err) {
-    document.getElementById('feed').innerHTML = '<p style="color:red;">Setup Error: ' + err.message + '</p>';
-  }
+      if (!window.supabase) {
+        setTimeout(initForum, 200);
+        return;
+      }
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadForum();
     }
-    
 
     function toggleNewThread() {
       const box = document.getElementById('newThreadBox');
@@ -312,13 +308,21 @@
         `;
       }).join('');
     }
-
-    function renderSidebar(username, postCount) {
-      const safeName = escapeHtml(username);
-      const initials = safeName.slice(0, 2).toUpperCase();
-      const color = getAvatarColor(username);
+    
+function renderSidebar(username, postCount) {
+const safeName = escapeHtml(username);
+const initials = safeName.slice(0, 2).toUpperCase();
+const color = getAvatarColor(username);
 const rank = postCount >= 5 ? 'Senior Member' : 'Member';
-return <div class="user-sidebar"> <div class="username">${safeName}</div> <div class="avatar" style="background:${color};">${initials}</div> <div class="user-meta"> <div>${rank}</div> <div>Posts: <b>${postCount}</b></div> <div>Joined: Oct 2011</div> </div> </div>;
+return '' +
+'' + safeName + '' +
+'' + initials + '' +
+'' +
+'' + rank + '' +
+'Posts: ' + postCount + '' +
+'Joined: Oct 2011' +
+'' +
+'';
 }
 async function addPost() {
 const username = document.getElementById('username').value.trim() || 'Anonymous';
@@ -340,10 +344,15 @@ if (error) return alert('Error: ' + error.message);
 loadForum();
 }
 function escapeHtml(str) {
-const map = { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' };
-return String(str).replace(/[&<>"']/g, m => map[m]);
+return String(str)
+.replace(/&/g, '&')
+.replace(/</g, '<')
+.replace(/>/g, '>')
+.replace(/"/g, '"')
+.replace(/'/g, ''');
 }
-    initForum();
+initForum();
   </script>
 </body>
 </html>
+
