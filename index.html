@@ -662,7 +662,7 @@ function renderMediaEmbed(url) {
       }).join("");
     }
 
-    function openThread(id) {
+            function openThread(id) {
       currentThreadId = id;
       const thread = (window._cachedThreads || localThreads).find(t => t.id === id);
       if (!thread) return;
@@ -670,16 +670,23 @@ function renderMediaEmbed(url) {
       document.getElementById("board-view").style.display = "none";
       document.getElementById("thread-view").style.display = "block";
 
+      const isStaff = currentUser && (currentUser.role === "Admin" || currentUser.role === "Mod");
+      const isThreadOwner = currentUser && currentUser.username === thread.author;
+
       const modBox = document.getElementById("mod-controls");
-      if (currentUser && (currentUser.role === "Admin" || currentUser.role === "Mod")) {
-        modBox.innerHTML = `<button class="btn-danger" onclick="deleteThread(${thread.id})">Delete Thread</button>`;
+      if (isStaff || isThreadOwner) {
+        modBox.innerHTML = `
+          <button class="btn-secondary" style="margin-right: 6px;" onclick="editThread(${thread.id})">Edit Thread</button>
+          <button class="btn-danger" onclick="deleteThread(${thread.id})">Delete Thread</button>
+        `;
       } else {
         modBox.innerHTML = "";
       }
 
       const author = thread.author || "Member";
       const role = thread.author_role || "Member";
-      const replies = Array.isArray(thread.replies) ? thread.replies : [];
+      const replies = Array.isArray(thread.replies) ? thread.replies : new Array();
+      const threadEdited = thread.edited ? " (edited)" : "";
 
       let html = `
         <h2 style="font-size: 20px; margin-bottom: 14px;">${escapeHtml(thread.title)}</h2>
@@ -692,17 +699,26 @@ function renderMediaEmbed(url) {
                 <div class="post-joined">Joined ${escapeHtml(thread.join_date || "June 2019")}</div>
               </div>
             </div>
-            <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(thread.created_at)}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(thread.created_at)}${threadEdited}</div>
           </div>
           <div class="post-body">${escapeHtml(thread.body)}</div>
           ${renderMediaEmbed(thread.media_url)}
-          
         </div>
       `;
 
-      replies.forEach(r => {
+      replies.forEach((r, index) => {
         const rAuthor = r.author || "Member";
         const rRole = r.author_role || "Member";
+        const isReplyOwner = currentUser && currentUser.username === rAuthor;
+        const replyEdited = r.edited ? " (edited)" : "";
+
+        const actionBtns = (isStaff || isReplyOwner)
+          ? `
+            <button class="btn-secondary" style="padding: 3px 8px; font-size: 11px; margin-left: 8px;" onclick="editReply(${index})">Edit</button>
+            <button class="btn-danger" style="padding: 3px 8px; font-size: 11px; margin-left: 4px;" onclick="deleteReply(${index})">Delete</button>
+          `
+          : "";
+
         html += `
           <div class="post-card">
             <div class="post-top">
@@ -713,11 +729,13 @@ function renderMediaEmbed(url) {
                   <div class="post-joined">Joined ${escapeHtml(r.join_date || "June 2019")}</div>
                 </div>
               </div>
-              <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(r.created_at)}</div>
+              <div style="display: flex; align-items: center; font-size: 12px; color: var(--text-muted);">
+                <span>${format2019Date(r.created_at)}${replyEdited}</span>
+                ${actionBtns}
+              </div>
             </div>
             <div class="post-body">${escapeHtml(r.body)}</div>
             ${renderMediaEmbed(r.media_url)}
-            
           </div>
         `;
       });
@@ -814,6 +832,86 @@ function renderMediaEmbed(url) {
       document.getElementById("reply-body").value = "";
       openThread(currentThreadId);
     }
+        async function editThread(threadId) {
+      const thread = (window._cachedThreads || localThreads).find(t => t.id === threadId);
+      if (!thread) return;
+
+      const newTitle = prompt("Edit thread title:", thread.title);
+      if (newTitle === null || !newTitle.trim()) return;
+
+      const newBody = prompt("Edit post message:", thread.body);
+      if (newBody === null || !newBody.trim()) return;
+
+      if (!isDemoMode) {
+        const { error } = await supabaseClient
+          .from("threads")
+          .update({ title: newTitle.trim(), body: newBody.trim() })
+          .eq("id", threadId);
+
+        if (error) {
+          alert("Failed to edit thread: " + error.message);
+          return;
+        }
+      }
+
+      thread.title = newTitle.trim();
+      thread.body = newBody.trim();
+      thread.edited = true;
+      renderThreadList(window._cachedThreads || localThreads);
+      openThread(threadId);
+    }
+
+    async function editReply(replyIndex) {
+      if (!currentThreadId) return;
+      const thread = (window._cachedThreads || localThreads).find(t => t.id === currentThreadId);
+      if (!thread || !Array.isArray(thread.replies) || !thread.replies[replyIndex]) return;
+
+      const newBody = prompt("Edit reply:", thread.replies[replyIndex].body);
+      if (newBody === null || !newBody.trim()) return;
+
+      thread.replies[replyIndex].body = newBody.trim();
+      thread.replies[replyIndex].edited = true;
+
+      if (!isDemoMode) {
+        const { error } = await supabaseClient
+          .from("threads")
+          .update({ replies: thread.replies })
+          .eq("id", currentThreadId);
+
+        if (error) {
+          alert("Failed to edit reply: " + error.message);
+          return;
+        }
+      }
+
+      openThread(currentThreadId);
+    }
+
+        async function deleteReply(replyIndex) {
+      if (!confirm("Delete this reply?")) return;
+      if (!currentThreadId) return;
+
+      const thread = (window._cachedThreads || localThreads).find(t => t.id === currentThreadId);
+      if (!thread || !Array.isArray(thread.replies)) return;
+
+      const updatedReplies = thread.replies.filter((_, idx) => idx !== replyIndex);
+
+      if (!isDemoMode) {
+        const { error } = await supabaseClient
+          .from("threads")
+          .update({ replies: updatedReplies })
+          .eq("id", currentThreadId);
+
+        if (error) {
+          alert("Failed to delete reply: " + error.message);
+          return;
+        }
+      }
+
+      thread.replies = updatedReplies;
+      openThread(currentThreadId);
+    }
+
 
     async function deleteThread(threadId) {
       if (!confirm("Delete this thread permanently?")) return;
