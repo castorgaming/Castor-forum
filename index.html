@@ -307,6 +307,19 @@
     .modal-box h3 { font-size: 18px; margin-bottom: 6px; }
     .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
     .footer { text-align: center; color: var(--text-muted); font-size: 12px; margin: 28px 0; }
+    .media-preview {
+  margin-top: 12px;
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+}
+audio.media-preview {
+  width: 100%;
+  height: 40px;
+  border: none;
+}
+    
   </style>
 </head>
 <body>
@@ -336,6 +349,8 @@
         <input type="text" id="tag-input" class="input-field" placeholder="Tag (e.g. General, Showcase, Help)" />
         <input type="text" id="title-input" class="input-field" placeholder="Discussion title" />
         <textarea id="body-input" class="input-field" rows="4" placeholder="Write your post..."></textarea>
+        <input type="file" id="thread-file" accept="image/*,video/*,audio/*" class="input-field" />
+        <input type="text" id="thread-media-url" class="input-field" placeholder="Or paste direct image/video/audio URL (optional)" />
         <div style="display: flex; gap: 8px;">
           <button class="btn-primary" onclick="createThread()">Post Discussion</button>
           <button class="btn-secondary" onclick="toggleComposer(false)">Cancel</button>
@@ -357,6 +372,7 @@
             <div class="post-card" id="reply-box">
         <h4 style="margin-bottom: 10px; font-size: 14px;">Post a Reply</h4>
         <textarea id="reply-body" class="input-field" rows="3" placeholder="Write a reply..."></textarea>
+              <input type="file" id="reply-file" accept="image/*,video/*,audio/*" class="input-field" />
         <button class="btn-primary" onclick="submitReply()">Post Reply</button>
       </div>
     </div>
@@ -552,6 +568,42 @@
       const d = new Date(isoString);
       return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     }
+    async function uploadMediaFile(fileInputId, fallbackUrlInputId) {
+  const fileInput = document.getElementById(fileInputId);
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  const pastedUrl = fallbackUrlInputId ? document.getElementById(fallbackUrlInputId).value.trim() : "";
+
+  if (!file) return pastedUrl;
+  if (isDemoMode) return URL.createObjectURL(file);
+
+  const ext = file.name.split(".").pop();
+  const filePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await supabaseClient.storage.from("forum-media").upload(filePath, file);
+  if (error) {
+    alert("Media upload failed: " + error.message);
+    return "";
+  }
+
+  const { data } = supabaseClient.storage.from("forum-media").getPublicUrl(filePath);
+  fileInput.value = "";
+  return data.publicUrl;
+}
+
+function renderMediaEmbed(url) {
+  if (!url) return "";
+  const clean = escapeHtml(url);
+  const lower = url.toLowerCase().split("?")[0];
+
+  if (lower.match(/\.(mp4|webm|mov|ogg)$/)) {
+    return `<video class="media-preview" controls preload="metadata" src="${clean}"></video>`;
+  }
+  if (lower.match(/\.(mp3|wav|ogg|m4a|flac)$/)) {
+    return `<audio class="media-preview" controls src="${clean}"></audio>`;
+  }
+  return `<img class="media-preview" src="${clean}" alt="Attached media" loading="lazy" />`;
+}
+
 
     async function loadThreads() {
       if (isDemoMode) {
@@ -643,6 +695,8 @@
             <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(thread.created_at)}</div>
           </div>
           <div class="post-body">${escapeHtml(thread.body)}</div>
+          ${renderMediaEmbed(thread.media_url)}
+          
         </div>
       `;
 
@@ -662,6 +716,8 @@
               <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(r.created_at)}</div>
             </div>
             <div class="post-body">${escapeHtml(r.body)}</div>
+            ${renderMediaEmbed(r.media_url)}
+            
           </div>
         `;
       });
@@ -688,6 +744,8 @@
         alert("Please enter both a title and a post message.");
         return;
       }
+      const media_url = await uploadMediaFile("thread-file", "thread-media-url");
+      
 
       if (isDemoMode) {
         localThreads.unshift({
@@ -699,13 +757,14 @@
           join_date: "Oct 2019",
           body,
           created_at: new Date().toISOString(),
-          replies: []
+          replies:[],
+          media_url
         });
         renderThreadList(localThreads);
       } else {
         const { error } = await supabaseClient
           .from("threads")
-          .insert([{ title, author, author_role, body, tag, replies: [] }]);
+          .insert([{ title, author, author_role, body, tag, replies: [], media_url}]);
 
         if (error) {
           alert("Error posting thread: " + error.message);
@@ -727,6 +786,8 @@
 
       const thread = (window._cachedThreads || localThreads).find(t => t.id === currentThreadId);
       if (!thread) return;
+      const media_url = await uploadMediaFile("reply-file", null);
+      
 
       if (!Array.isArray(thread.replies)) thread.replies = [];
       thread.replies.push({
@@ -734,7 +795,8 @@
         author_role: currentUser.role || "Member",
         join_date: "June 2019",
         body,
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
+        media_url
       });
 
       if (!isDemoMode) {
