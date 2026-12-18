@@ -116,7 +116,7 @@
       font-weight: bold;
       color: #2b6cb0;
       font-size: 11px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       word-break: break-word;
     }
     .avatar {
@@ -159,6 +159,32 @@
       padding: 10px;
       border-top: 1px solid #cbd5e0;
     }
+
+    /* Role-based colored name tags */
+    .role-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .role-site-admin-owner .username { color: #e53e3e; }
+    .role-site-admin-owner .role-tag { background: #fed7d7; color: #9b2c2c; border: 1px solid #fc8181; }
+
+    .role-unknown .username { color: #dc143c; }
+    .role-unknown .role-tag { background: rgba(220, 20, 60, 0.14); color: #dc143c; border: 1px solid #dc143c; }
+
+    .role-mod .username { color: #2b6cb0; }
+    .role-mod .role-tag { background: #bee3f8; color: #2c5282; border: 1px solid #63b3ed; }
+
+    .role-vip .username { color: #b7791f; }
+    .role-vip .role-tag { background: #fefcbf; color: #975a16; border: 1px solid #f6e05e; }
+
+    .role-member .username { color: #2b6cb0; }
+    .role-member .role-tag { background: #e2e8f0; color: #4a5568; border: 1px solid #cbd5e0; }
   </style>
 </head>
 <body>
@@ -193,6 +219,14 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11YWZ2YnJqZnpycXdoeWhyaW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODg4MzIsImV4cCI6MjExMzA2NDgzMn0.fMwLBBZx4eWQeZ0i_s5zGKdFiB7CD9hAnWIkwPMwtww';
     let db;
     const collapsedThreads = new Set();
+
+    const ROLE_LABELS = {
+      'site-admin-owner': 'Site Admin/Owner',
+      'unknown': 'Unknown',
+      'mod': 'Moderator',
+      'vip': 'VIP',
+      'member': 'Member'
+    };
 
     function initForum() {
       if (!window.supabase) {
@@ -246,7 +280,7 @@
       return colors[Math.abs(hash) % colors.length];
     }
 
-     async function loadForum() {
+    async function loadForum() {
       const { data: posts, error: postErr } = await db.from('posts').select('*').order('created_at', { ascending: false });
       const { data: replies } = await db.from('replies').select('*').order('created_at', { ascending: true });
 
@@ -276,89 +310,69 @@
 
             <div class="thread-content">
               <div class="post-row">
-                ${renderSidebar(p.username, counts[p.username])}
+                ${renderSidebar(p.username, counts[p.username], p.role)}
                 <div class="post-content">
                   <div>
-                    <div class="post-date">Posted: ${new Date(p.created_at).toLocaleString()}</div>
-                    <div class="post-body">${escapeHtml(p.body)}</div>
-                  </div>
-                </div>
-              </div>
+Posted: ${new Date(p.created_at).toLocaleString()}
+${escapeHtml(p.body)}
 
-              ${postReplies.map(r => `
-                <div class="post-row reply-row">
-                  ${renderSidebar(r.username, counts[r.username])}
-                  <div class="post-content">
-                    <div>
-                      <div class="post-date">Re: ${escapeHtml(p.title)} • ${new Date(r.created_at).toLocaleString()}</div>
-                      <div class="post-body">${escapeHtml(r.body)}</div>
-                    </div>
-                  </div>
-                </div>
-              `).join('')}
 
-              <div class="reply-form">
-                <input id="r-user-${p.id}" maxlength="25" placeholder="Your username" />
-                <textarea id="r-body-${p.id}" rows="2" maxlength="1500" placeholder="Write a reply..."></textarea>
-                <button onclick="addReply(${p.id})">Post Reply</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+${postReplies.map(r => <div class="post-row reply-row"> ${renderSidebar(r.username, counts[r.username], r.role)} <div class="post-content"> <div> <div class="post-date">Re: ${escapeHtml(p.title)} • ${new Date(r.created_at).toLocaleString()}</div> <div class="post-body">${escapeHtml(r.body)}</div> </div> </div> </div>).join('')}
+Post Reply
 
-    function renderSidebar(username, postCount) {
-      const safeName = escapeHtml(username);
-      const initials = safeName.slice(0, 2).toUpperCase();
-      const color = getAvatarColor(username);
-      const rank = postCount >= 5 ? 'Senior Member' : 'Member';
-      return '<div class="user-sidebar">' +
-        '<div class="username">' + safeName + '</div>' +
-        '<div class="avatar" style="background:' + color + ';">' + initials + '</div>' +
-        '<div class="user-meta">' +
-          '<div>' + rank + '</div>' +
-          '<div>Posts: <b>' + postCount + '</b></div>' +
-          '<div>Joined: Oct 2019</div>' +
-        '</div>' +
-      '</div>';
-    }
-    
 
-    async function addPost() {
-      const username = document.getElementById('username').value.trim() || 'Anonymous';
-      const title = document.getElementById('title').value.trim();
-      const body = document.getElementById('body').value.trim();
-      if (!title || !body) return alert('Enter a title and message.');
 
-      const { error } = await db.from('posts').insert([{ username, title, body }]);
-      if (error) return alert('Error: ' + error.message);
-
-      document.getElementById('title').value = '';
-      document.getElementById('body').value = '';
-      loadForum();
-    }
-
-    async function addReply(postId) {
-      const username = document.getElementById('r-user-' + postId).value.trim() || 'Anonymous';
-      const body = document.getElementById('r-body-' + postId).value.trim();
-      if (!body) return alert('Enter a reply message.');
-
-      const { error } = await db.from('replies').insert([{ post_id: postId, username, body }]);
-      if (error) return alert('Error: ' + error.message);
-
-      loadForum();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    initForum();
-  </script>
+`;
+}).join('');
+}
+function renderSidebar(username, postCount, role) {
+const safeName = escapeHtml(username);
+const initials = safeName.slice(0, 2).toUpperCase();
+const color = getAvatarColor(username);
+const rank = postCount >= 5 ? 'Senior Member' : 'Member';
+const roleSlug = (role || 'member')
+.toLowerCase()
+.trim()
+.replace(/[^a-z0-9]+/g, '-');
+const roleLabel = escapeHtml(ROLE_LABELS[roleSlug] || role || 'Member');
+return '' +
+'' + safeName + '' +
+'' + roleLabel + '' +
+'' + initials + '' +
+'' +
+'' + rank + '' +
+'Posts: ' + postCount + '' +
+'Joined: Oct 2019' +
+'' +
+'';
+}
+async function addPost() {
+const username = document.getElementById('username').value.trim() || 'Anonymous';
+const title = document.getElementById('title').value.trim();
+const body = document.getElementById('body').value.trim();
+if (!title || !body) return alert('Enter a title and message.');
+const { error } = await db.from('posts').insert([{ username, title, body }]);
+if (error) return alert('Error: ' + error.message);
+document.getElementById('title').value = '';
+document.getElementById('body').value = '';
+loadForum();
+}
+async function addReply(postId) {
+const username = document.getElementById('r-user-' + postId).value.trim() || 'Anonymous';
+const body = document.getElementById('r-body-' + postId).value.trim();
+if (!body) return alert('Enter a reply message.');
+const { error } = await db.from('replies').insert([{ post_id: postId, username, body }]);
+if (error) return alert('Error: ' + error.message);
+loadForum();
+}
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&')
+.replace(/</g, '<')
+.replace(/>/g, '>')
+.replace(/"/g, '"');
+}
+initForum();
+</script>
 </body>
 </html>
