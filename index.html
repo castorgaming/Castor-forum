@@ -637,7 +637,7 @@
               <div class="avatar">${escapeHtml(author.charAt(0))}</div>
               <div>
                 <div class="post-author-name">${escapeHtml(author)}${renderRoleBadge(role)}</div>
-                <div class="post-joined">Joined ${escapeHtml(thread.join_date || "Aug 2019")}</div>
+                <div class="post-joined">Joined ${escapeHtml(thread.join_date || "June 2019")}</div>
               </div>
             </div>
             <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(thread.created_at)}</div>
@@ -656,7 +656,7 @@
                 <div class="avatar">${escapeHtml(rAuthor.charAt(0))}</div>
                 <div>
                   <div class="post-author-name">${escapeHtml(rAuthor)}${renderRoleBadge(rRole)}</div>
-                  <div class="post-joined">Joined ${escapeHtml(r.join_date || "Sep 2019")}</div>
+                  <div class="post-joined">Joined ${escapeHtml(r.join_date || "June 2019")}</div>
                 </div>
               </div>
               <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(r.created_at)}</div>
@@ -732,7 +732,7 @@
       thread.replies.push({
         author: currentUser.username,
         author_role: currentUser.role || "Member",
-        join_date: "Nov 2019",
+        join_date: "June 2019",
         body,
         created_at: new Date().toISOString()
       });
