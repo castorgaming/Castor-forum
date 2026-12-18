@@ -3,388 +3,784 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Community Forum</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Community Forum — 2019</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
+    :root {
+      --bg-page: #f0f2f5;
+      --bg-card: #ffffff;
+      --bg-hover: #f9fafb;
+      --bg-input: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --tag-bg: #eff6ff;
+      --tag-text: #1d4ed8;
+      --avatar-bg: #dbeafe;
+      --avatar-text: #1e40af;
+    }
+
+    body.dark {
+      --bg-page: #18191c;
+      --bg-card: #242529;
+      --bg-hover: #2c2e33;
+      --bg-input: #1e1f22;
+      --primary: #5865f2;
+      --primary-hover: #4752c4;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #32353b;
+      --tag-bg: rgba(88, 101, 242, 0.18);
+      --tag-text: #93c5fd;
+      --avatar-bg: #374151;
+      --avatar-text: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 760px;
-      margin: 40px auto;
-      padding: 0 16px;
-      background: #f4f5f7;
-      color: #1f2937;
+      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    h1 { margin-bottom: 20px; }
-    .card {
-      background: #ffffff;
-      padding: 18px 20px;
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      margin-bottom: 16px;
-    }
-    .row {
+
+    .navbar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 58px;
       display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
+      align-items: center;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .row > div { flex: 1; }
-    label {
-      display: block;
-      font-size: 12px;
-      color: #4b5563;
-      margin-bottom: 4px;
-    }
-    input, textarea {
+
+    .nav-inner {
       width: 100%;
-      box-sizing: border-box;
-      padding: 9px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    .row input { margin-bottom: 0; }
-    button {
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:hover { background: #1d4ed8; }
-    button.secondary {
-      background: #e5e7eb;
-      color: #374151;
-      padding: 4px 10px;
-      font-size: 12px;
-    }
-    button.secondary:hover { background: #d1d5db; }
-
-    /* Collapsible Main Thread */
-    details.main-thread > summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-    details.main-thread > summary::-webkit-details-marker { display: none; }
-    .thread-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .post-title {
-      font-weight: 700;
-      font-size: 18px;
-      margin: 0 0 4px 0;
-      color: #111827;
-    }
-    .toggle-badge {
-      font-size: 12px;
-      background: #eff6ff;
-      color: #2563eb;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .post-meta {
-      font-size: 12px;
-      color: #6b7280;
-    }
-    .thread-body {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #e5e7eb;
-    }
-    .post-content {
-      white-space: pre-wrap;
-      line-height: 1.55;
-      margin: 0 0 18px 0;
-    }
-
-    /* Nested Replies */
-    .replies-section {
-      border-top: 1px solid #e5e7eb;
-      padding-top: 14px;
-    }
-    .reply-node {
-      margin-top: 10px;
-    }
-    .nested-children {
-      margin-left: 20px;
-      padding-left: 12px;
-      border-left: 2px solid #d1d5db;
-    }
-    .reply-box {
-      background: #f9fafb;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid #f3f4f6;
-    }
-    .reply-header {
+      max-width: 960px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      gap: 12px;
     }
-    .reply-content {
-      font-size: 14px;
-      white-space: pre-wrap;
-      margin: 0 0 6px 0;
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .inline-reply-form {
-      margin-top: 8px;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+
+    .brand span {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
       border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .error { color: #dc2626; font-size: 14px; margin-bottom: 10px; }
+
+    .btn-primary:hover { background-color: var(--primary-hover); }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background-color: var(--bg-hover); }
+
+    .btn-danger {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover { background-color: #b91c1c; }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+    }
+
+    .role-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .role-Admin { background: #fee2e2; color: #b91c1c; }
+    .role-Mod   { background: #dcfce7; color: #15803d; }
+    .role-VIP   { background: #fef3c7; color: #b45309; }
+    .role-Member { background: #e5e7eb; color: #374151; }
+
+    body.dark .role-Admin { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    body.dark .role-Mod   { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    body.dark .role-VIP   { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    body.dark .role-Member { background: #374151; color: #d1d5db; }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .forum-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .forum-header h2 { font-size: 20px; font-weight: 700; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .thread-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      gap: 14px;
+    }
+
+    .thread-row:last-child { border-bottom: none; }
+    .thread-row:hover { background-color: var(--bg-hover); }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--avatar-bg);
+      color: var(--avatar-text);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .thread-main { flex-grow: 1; min-width: 0; }
+
+    .thread-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    .thread-title:hover { color: var(--primary); }
+
+    .badge {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .thread-meta { font-size: 12px; color: var(--text-muted); }
+    .thread-stats { text-align: right; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+
+    .composer-card, .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .composer-card { display: none; }
+
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--primary); }
+
+    .post-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .post-author-info { display: flex; align-items: center; gap: 10px; }
+    .post-author-name { font-weight: 600; font-size: 14px; }
+    .post-joined { font-size: 12px; color: var(--text-muted); }
+    .post-body { font-size: 14px; white-space: pre-wrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 380px;
+      padding: 22px;
+    }
+
+    .modal-box h3 { font-size: 18px; margin-bottom: 6px; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .footer { text-align: center; color: var(--text-muted); font-size: 12px; margin: 28px 0; }
   </style>
 </head>
 <body>
 
-  <h1>Forum</h1>
-
-  <!-- New Thread Form -->
-  <div class="card">
-    <div id="error-msg" class="error"></div>
-    <div class="row">
-      <div>
-        <label for="username">Username</label>
-        <input type="text" id="username" placeholder="Your name" required />
-      </div>
-      <div>
-        <label for="joined-date">Join Date (Optional)</label>
-        <input type="date" id="joined-date" />
-      </div>
-      <div>
-        <label for="post-date">Post Date (Optional)</label>
-        <input type="date" id="post-date" />
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#" onclick="showBoardView(); return false;">
+        NexusForum <span>2019</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn-secondary" id="theme-btn" onclick="toggleDarkMode()">Dark Mode</button>
+        <div id="auth-controls"></div>
+        <button class="btn-primary" onclick="handleNewThreadClick()">+ New Discussion</button>
       </div>
     </div>
-    <input type="text" id="title" placeholder="Thread title" required />
-    <textarea id="content" rows="3" placeholder="Write your post..." required></textarea>
-    <button onclick="createPost()">Create Thread</button>
+  </nav>
+
+  <div class="container">
+    <div id="board-view">
+      <div class="forum-header">
+        <h2>General Discussions</h2>
+        <span style="font-size: 12px; color: var(--text-muted);" id="thread-count">Loading...</span>
+      </div>
+
+      <div class="composer-card" id="composer-box">
+        <h3 style="margin-bottom: 12px; font-size: 16px;">Start a New Discussion</h3>
+        <input type="text" id="tag-input" class="input-field" placeholder="Tag (e.g. General, Showcase, Help)" />
+        <input type="text" id="title-input" class="input-field" placeholder="Discussion title" />
+        <textarea id="body-input" class="input-field" rows="4" placeholder="Write your post..."></textarea>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-primary" onclick="createThread()">Post Discussion</button>
+          <button class="btn-secondary" onclick="toggleComposer(false)">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card" id="thread-list">
+        <div style="padding: 20px; color: var(--text-muted);">Loading discussions...</div>
+      </div>
+    </div>
+
+    <div id="thread-view" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <button class="btn-secondary" onclick="showBoardView()">&larr; Back to Discussions</button>
+        <div id="mod-controls"></div>
+      </div>
+      <div id="post-container"></div>
+
+            <div class="post-card" id="reply-box">
+        <h4 style="margin-bottom: 10px; font-size: 14px;">Post a Reply</h4>
+        <textarea id="reply-body" class="input-field" rows="3" placeholder="Write a reply..."></textarea>
+        <button class="btn-primary" onclick="submitReply()">Post Reply</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      Community Forum &bull; Powered by Supabase &bull; 2019 Edition
+    </div>
   </div>
 
-  <div id="posts-container">Loading threads...</div>
+  <!-- Sign In / Register Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-box">
+      <h3>Account Sign In</h3>
+      <p class="modal-sub">Sign in or register an account to post threads and replies.</p>
+      <input type="text" id="auth-username" class="input-field" placeholder="Username (e.g. PixelRunner)" />
+      <input type="email" id="auth-email" class="input-field" placeholder="Email address" />
+      <input type="password" id="auth-password" class="input-field" placeholder="Password" />
+      <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <button class="btn-primary" style="flex: 1;" onclick="signInUser()">Sign In</button>
+        <button class="btn-secondary" style="flex: 1;" onclick="signUpUser()">Register</button>
+        <button class="btn-secondary" onclick="closeAuthModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const SUPABASE_URL = 'https://muafvbrjfzrqwhyhrioc.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11YWZ2YnJqZnpycXdoeWhyaW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0ODg4MzIsImV4cCI6MjExMzA2NDgzMn0.fMwLBBZx4eWQeZ0i_s5zGKdFiB7CD9hAnWIkwPMwtww';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Replace with your actual Supabase Project URL and Anon Key
+    const SUPABASE_URL = "https://ugctgqrvypecyxxmzvjh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVnY3RncXJ2eXBlY3l4eG16dmpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODA1MzAsImV4cCI6MjExMzE1NjUzMH0.X2BPcAd0P11VzlBVqIRevqjnADrwO239mXuTyEw3Nh4";
+    const isDemoMode = SUPABASE_URL.includes("YOUR_PROJECT_ID");
+    const supabaseClient = isDemoMode ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Format dates consistently as "Dec 18, 2026"
-    function formatDate(dateStr) {
-      if (!dateStr) return 'Unknown';
-      const date = new Date(dateStr);
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
+    let currentUser = null;
+    let currentThreadId = null;
+    let localThreads = [];
+
+    function initTheme() {
+      if (localStorage.getItem("forum_theme_2019") === "dark") {
+        document.body.classList.add("dark");
+        document.getElementById("theme-btn").textContent = "Light Mode";
+      }
     }
 
-    async function loadPosts(openPostId = null) {
-      const container = document.getElementById('posts-container');
-      const { data, error } = await db
-        .from('posts')
-        .select('*, replies(*)')
-        .order('created_at', { ascending: false });
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem("forum_theme_2019", isDark ? "dark" : "light");
+      document.getElementById("theme-btn").textContent = isDark ? "Light Mode" : "Dark Mode";
+    }
 
-      if (error) {
-        container.innerHTML = `<p class="error">Error loading threads: ${error.message}</p>`;
+    function renderRoleBadge(role) {
+      const validRoles = ["Admin", "Mod", "VIP", "Member"];
+      const safeRole = validRoles.includes(role) ? role : "Member";
+      return `<span class="role-badge role-${safeRole}">${safeRole}</span>`;
+    }
+
+    async function fetchUserProfile(userId, fallbackUsername, fallbackEmail) {
+      const { data } = await supabaseClient
+        .from("profiles")
+        .select("username, role")
+        .eq("id", userId)
+        .single();
+
+      if (data) {
+        return { id: userId, email: fallbackEmail, username: data.username, role: data.role || "Member" };
+      }
+
+      const defaultName = fallbackUsername || fallbackEmail.split("@")[0];
+      await supabaseClient.from("profiles").insert([{ id: userId, username: defaultName, role: "Member" }]);
+      return { id: userId, email: fallbackEmail, username: defaultName, role: "Member" };
+    }
+
+    async function initAuth() {
+      if (isDemoMode) {
+        const saved = localStorage.getItem("demo_forum_user");
+        if (saved) currentUser = JSON.parse(saved);
+        renderAuthControls();
         return;
       }
 
-      if (!data || data.length === 0) {
-        container.innerHTML = '<p>No threads yet. Start the first discussion!</p>';
-        return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && session.user) {
+        const metaName = session.user.user_metadata && session.user.user_metadata.username;
+        currentUser = await fetchUserProfile(session.user.id, metaName, session.user.email);
       }
+      renderAuthControls();
+    }
 
-      container.innerHTML = data.map(post => {
-        const allReplies = (post.replies || []).sort(
-          (a, b) => new Date(a.created_at) - new Date(b.created_at)
-        );
-        const replyTreeHTML = renderReplyTree(post.id, allReplies, null);
-        const isOpen = openPostId === post.id ? 'open' : '';
-
-        return `
-          <div class="card">
-            <details class="main-thread" ${isOpen}>
-              <summary>
-                <div class="thread-header">
-                  <div>
-                    <h2 class="post-title">${escapeHTML(post.title)}</h2>
-                    <div class="post-meta">
-                      Posted by <strong>${escapeHTML(post.username)}</strong> (Joined ${formatDate(post.joined_date)}) • ${formatDate(post.created_at)}
-                    </div>
-                  </div>
-                  <span class="toggle-badge">${allReplies.length} ${allReplies.length === 1 ? 'Reply' : 'Replies'} • Expand / Collapse</span>
-                </div>
-              </summary>
-
-              <div class="thread-body">
-                <p class="post-content">${escapeHTML(post.content)}</p>
-
-                <div class="replies-section">
-                  <strong>Replies</strong>
-                  ${replyTreeHTML || '<p class="post-meta">No replies yet.</p>'}
-
-                  <!-- Main Post Reply Form -->
-                  <div class="inline-reply-form" style="margin-top: 14px;">
-                    <div class="row">
-                      <div>
-                        <label>Username</label>
-                        <input type="text" id="reply-user-${post.id}-root" placeholder="Your name" />
-                      </div>
-                      <div>
-                        <label>Join Date (Optional)</label>
-                        <input type="date" id="reply-join-${post.id}-root" />
-                      </div>
-                      <div>
-                        <label>Reply Date (Optional)</label>
-                        <input type="date" id="reply-date-${post.id}-root" />
-                      </div>
-                    </div>
-                    <textarea id="reply-text-${post.id}-root" rows="2" placeholder="Reply to this thread..."></textarea>
-                    <button onclick="createReply(${post.id}, null)">Post Reply</button>
-                  </div>
-                </div>
-              </div>
-            </details>
+    function renderAuthControls() {
+      const container = document.getElementById("auth-controls");
+      if (currentUser) {
+        container.innerHTML = `
+          <div class="user-pill">
+            <span>@${escapeHtml(currentUser.username)}</span>
+            ${renderRoleBadge(currentUser.role)}
+            <a href="#" onclick="signOutUser(); return false;" style="color: var(--text-muted); font-size: 11px; text-decoration: none; margin-left: 4px;">Logout</a>
           </div>
         `;
-      }).join('');
+      } else {
+        container.innerHTML = `<button class="btn-secondary" onclick="openAuthModal()">Sign In</button>`;
+      }
     }
 
-    // Recursively build nested comment threads
-    function renderReplyTree(postId, replies, parentId) {
-      const children = replies.filter(r => r.parent_reply_id === parentId);
-      if (children.length === 0) return '';
+    function openAuthModal() { document.getElementById("auth-modal").style.display = "flex"; }
+    function closeAuthModal() { document.getElementById("auth-modal").style.display = "none"; }
 
-      return children.map(reply => {
-        const subReplies = renderReplyTree(postId, replies, reply.id);
+    async function signInUser() {
+      const username = document.getElementById("auth-username").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+
+      if (isDemoMode) {
+        const name = username || (email ? email.split("@")[0] : "Member_2019");
+        currentUser = { username: name, email: email || "demo@2019.local", role: name.toLowerCase() === "admin" ? "Admin" : "Member" };
+        localStorage.setItem("demo_forum_user", JSON.stringify(currentUser));
+        renderAuthControls();
+        closeAuthModal();
+        return;
+      }
+
+      if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Sign in failed: " + error.message);
+        return;
+      }
+
+      const metaName = data.user.user_metadata && data.user.user_metadata.username;
+      currentUser = await fetchUserProfile(data.user.id, username || metaName, data.user.email);
+      renderAuthControls();
+      closeAuthModal();
+    }
+
+    async function signUpUser() {
+      const username = document.getElementById("auth-username").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+
+      if (isDemoMode) return signInUser();
+
+      if (!username || !email || !password) {
+        alert("Please fill in username, email, and password to register.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
+
+      if (error) {
+        alert("Registration failed: " + error.message);
+        return;
+      }
+
+      if (data.user) {
+        await supabaseClient.from("profiles").insert([{ id: data.user.id, username, role: "Member" }]);
+        currentUser = { id: data.user.id, email: data.user.email, username, role: "Member" };
+        renderAuthControls();
+        closeAuthModal();
+      }
+      alert("Account created!");
+    }
+
+    async function signOutUser() {
+      if (isDemoMode) {
+        localStorage.removeItem("demo_forum_user");
+      } else {
+        await supabaseClient.auth.signOut();
+      }
+      currentUser = null;
+      renderAuthControls();
+      toggleComposer(false);
+    }
+
+    function handleNewThreadClick() {
+      if (!currentUser) { openAuthModal(); return; }
+      toggleComposer();
+    }
+
+    function toggleComposer(forceState) {
+      const box = document.getElementById("composer-box");
+      box.style.display = typeof forceState === "boolean"
+        ? (forceState ? "block" : "none")
+        : (box.style.display === "block" ? "none" : "block");
+    }
+
+    function format2019Date(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    async function loadThreads() {
+      if (isDemoMode) {
+        renderThreadList(localThreads);
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("threads")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("thread-list").innerHTML =
+          `<div style="padding: 20px; color: #ef4444;">Error: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      renderThreadList(data || []);
+    }
+
+    function renderThreadList(threads) {
+      window._cachedThreads = threads;
+      const listEl = document.getElementById("thread-list");
+      document.getElementById("thread-count").textContent = `${threads.length} discussions`;
+
+      if (!threads.length) {
+        listEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">No discussions yet. Click "+ New Discussion" to start one!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = threads.map(t => {
+        const author = t.author || "Member";
+        const role = t.author_role || "Member";
+        const initial = author.charAt(0);
+        const replyCount = Array.isArray(t.replies) ? t.replies.length : 0;
+        const tagHtml = t.tag ? `<span class="badge">${escapeHtml(t.tag)}</span>` : "";
+
         return `
-          <div class="reply-node">
-            <div class="reply-box">
-              <div class="reply-header">
-                <span class="post-meta">
-                  <strong>${escapeHTML(reply.username)}</strong> (Joined ${formatDate(reply.joined_date)}) • ${formatDate(reply.created_at)}
-                </span>
-                <button class="secondary" onclick="toggleReplyForm(${reply.id})">Reply</button>
+          <div class="thread-row">
+            <div class="avatar">${escapeHtml(initial)}</div>
+            <div class="thread-main">
+              <div>
+                ${tagHtml}
+                <a class="thread-title" onclick="openThread(${t.id})">${escapeHtml(t.title)}</a>
               </div>
-              <p class="reply-content">${escapeHTML(reply.content)}</p>
-
-              <!-- Hidden Nested Reply Form -->
-              <div id="nested-form-${reply.id}" class="inline-reply-form" style="display: none;">
-                <div class="row">
-                  <div>
-                    <label>Username</label>
-                    <input type="text" id="reply-user-${postId}-${reply.id}" placeholder="Your name" />
-                  </div>
-                  <div>
-                    <label>Join Date (Optional)</label>
-                    <input type="date" id="reply-join-${postId}-${reply.id}" />
-                  </div>
-                  <div>
-                    <label>Reply Date (Optional)</label>
-                    <input type="date" id="reply-date-${postId}-${reply.id}" />
-                  </div>
-                </div>
-                <textarea id="reply-text-${postId}-${reply.id}" rows="2" placeholder="Write a nested reply..."></textarea>
-                <button onclick="createReply(${postId}, ${reply.id})">Submit Reply</button>
+              <div class="thread-meta">
+                Started by <strong>${escapeHtml(author)}</strong>${renderRoleBadge(role)} &bull; ${format2019Date(t.created_at)}
               </div>
             </div>
-            ${subReplies ? `<div class="nested-children">${subReplies}</div>` : ''}
+            <div class="thread-stats">
+              <strong>${replyCount}</strong> ${replyCount === 1 ? "reply" : "replies"}
+            </div>
           </div>
         `;
-      }).join('');
+      }).join("");
     }
 
-    function toggleReplyForm(replyId) {
-      const form = document.getElementById(`nested-form-${replyId}`);
-      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    function openThread(id) {
+      currentThreadId = id;
+      const thread = (window._cachedThreads || localThreads).find(t => t.id === id);
+      if (!thread) return;
+
+      document.getElementById("board-view").style.display = "none";
+      document.getElementById("thread-view").style.display = "block";
+
+      const modBox = document.getElementById("mod-controls");
+      if (currentUser && (currentUser.role === "Admin" || currentUser.role === "Mod")) {
+        modBox.innerHTML = `<button class="btn-danger" onclick="deleteThread(${thread.id})">Delete Thread</button>`;
+      } else {
+        modBox.innerHTML = "";
+      }
+
+      const author = thread.author || "Member";
+      const role = thread.author_role || "Member";
+      const replies = Array.isArray(thread.replies) ? thread.replies : [];
+
+      let html = `
+        <h2 style="font-size: 20px; margin-bottom: 14px;">${escapeHtml(thread.title)}</h2>
+        <div class="post-card">
+          <div class="post-top">
+            <div class="post-author-info">
+              <div class="avatar">${escapeHtml(author.charAt(0))}</div>
+              <div>
+                <div class="post-author-name">${escapeHtml(author)}${renderRoleBadge(role)}</div>
+                <div class="post-joined">Joined ${escapeHtml(thread.join_date || "Aug 2019")}</div>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(thread.created_at)}</div>
+          </div>
+          <div class="post-body">${escapeHtml(thread.body)}</div>
+        </div>
+      `;
+
+      replies.forEach(r => {
+        const rAuthor = r.author || "Member";
+        const rRole = r.author_role || "Member";
+        html += `
+          <div class="post-card">
+            <div class="post-top">
+              <div class="post-author-info">
+                <div class="avatar">${escapeHtml(rAuthor.charAt(0))}</div>
+                <div>
+                  <div class="post-author-name">${escapeHtml(rAuthor)}${renderRoleBadge(rRole)}</div>
+                  <div class="post-joined">Joined ${escapeHtml(r.join_date || "Sep 2019")}</div>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">${format2019Date(r.created_at)}</div>
+            </div>
+            <div class="post-body">${escapeHtml(r.body)}</div>
+          </div>
+        `;
+      });
+
+      document.getElementById("post-container").innerHTML = html;
     }
-    async function createPost() {
-      const username = document.getElementById('username').value.trim();
-      const joinedDate = document.getElementById('joined-date').value;
-      const postDate = document.getElementById('post-date').value;
-      const title = document.getElementById('title').value.trim();
-      const content = document.getElementById('content').value.trim();
-      const errorBox = document.getElementById('error-msg');
 
-      errorBox.textContent = '';
+    function showBoardView() {
+      currentThreadId = null;
+      document.getElementById("thread-view").style.display = "none";
+      document.getElementById("board-view").style.display = "block";
+    }
 
-      if (!username || !title || !content) {
-        errorBox.textContent = 'Please fill out username, title, and message.';
+    async function createThread() {
+      if (!currentUser) { openAuthModal(); return; }
+
+      const author = currentUser.username;
+      const author_role = currentUser.role || "Member";
+      const tag = document.getElementById("tag-input").value.trim() || "General";
+      const title = document.getElementById("title-input").value.trim();
+      const body = document.getElementById("body-input").value.trim();
+
+      if (!title || !body) {
+        alert("Please enter both a title and a post message.");
         return;
       }
 
-      const payload = { username, title, content };
-      if (joinedDate) payload.joined_date = joinedDate;
-      if (postDate) payload.created_at = new Date(postDate + 'T12:00:00Z').toISOString();
+      if (isDemoMode) {
+        localThreads.unshift({
+          id: Date.now(),
+          title,
+          tag,
+          author,
+          author_role,
+          join_date: "Oct 2019",
+          body,
+          created_at: new Date().toISOString(),
+          replies: []
+        });
+        renderThreadList(localThreads);
+      } else {
+        const { error } = await supabaseClient
+          .from("threads")
+          .insert([{ title, author, author_role, body, tag, replies: [] }]);
 
-      const { error } = await db.from('posts').insert([payload]);
+        if (error) {
+          alert("Error posting thread: " + error.message);
+          return;
+        }
+        await loadThreads();
+      }
 
+      document.getElementById("title-input").value = "";
+      document.getElementById("body-input").value = "";
+      toggleComposer(false);
+    }
+
+    async function submitReply() {
+      if (!currentUser) { openAuthModal(); return; }
+
+      const body = document.getElementById("reply-body").value.trim();
+      if (!body || !currentThreadId) return;
+
+      const thread = (window._cachedThreads || localThreads).find(t => t.id === currentThreadId);
+      if (!thread) return;
+
+      if (!Array.isArray(thread.replies)) thread.replies = [];
+      thread.replies.push({
+        author: currentUser.username,
+        author_role: currentUser.role || "Member",
+        join_date: "Nov 2019",
+        body,
+        created_at: new Date().toISOString()
+      });
+
+      if (!isDemoMode) {
+        const { error } = await supabaseClient
+          .from("threads")
+          .update({ replies: thread.replies })
+          .eq("id", currentThreadId);
+
+        if (error) {
+          alert("Error saving reply: " + error.message);
+          return;
+        }
+      }
+
+      document.getElementById("reply-body").value = "";
+      openThread(currentThreadId);
+    }
+
+    async function deleteThread(threadId) {
+      if (!confirm("Delete this thread permanently?")) return;
+
+      if (isDemoMode) {
+        localThreads = localThreads.filter(t => t.id !== threadId);
+        showBoardView();
+        renderThreadList(localThreads);
+        return;
+      }
+
+      const { error } = await supabaseClient.from("threads").delete().eq("id", threadId);
       if (error) {
-        errorBox.textContent = 'Failed to create thread: ' + error.message;
+        alert("Failed to delete thread: " + error.message);
         return;
       }
-
-      document.getElementById('title').value = '';
-      document.getElementById('content').value = '';
-      loadPosts();
+      showBoardView();
+      await loadThreads();
     }
 
-    async function createReply(postId, parentReplyId) {
-      const key = parentReplyId === null ? 'root' : parentReplyId;
-      const username = document.getElementById(`reply-user-${postId}-${key}`).value.trim();
-      const joinedDate = document.getElementById(`reply-join-${postId}-${key}`).value;
-      const replyDate = document.getElementById(`reply-date-${postId}-${key}`).value;
-      const content = document.getElementById(`reply-text-${postId}-${key}`).value.trim();
-
-      if (!username || !content) {
-        alert('Please enter your username and a reply.');
-        return;
-      }
-
-      const payload = {
-        post_id: postId,
-        parent_reply_id: parentReplyId,
-        username,
-        content
-      };
-      if (joinedDate) payload.joined_date = joinedDate;
-      if (replyDate) payload.created_at = new Date(replyDate + 'T12:00:00Z').toISOString();
-
-      const { error } = await db.from('replies').insert([payload]);
-
-      if (error) {
-        alert('Failed to post reply: ' + error.message);
-        return;
-      }
-
-      loadPosts(postId);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag]));
-    }
-
-    // Initial load when the page opens
-    loadPosts();
+    initTheme();
+    initAuth();
+    loadThreads();
   </script>
 </body>
 </html>
-
